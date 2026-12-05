@@ -19,7 +19,7 @@
    bash /root/comfyui-mtt-h3-image/start.sh
    ```
 
-4. 将实例的 6006 端口经 SSH 转发到本机。把 AutoDL 显示的端口、用户名和主机名填入 `ssh -N -L 6006:127.0.0.1:6006 -p PORT USER@HOST`，并保持该转发连接。打开 `http://127.0.0.1:6006`，在 ComfyUI 的工作流栏选 `text.workflow.json` 或 `reference.workflow.json`，点击「运行」。图片保存在 `/root/autodl-tmp/h3-image/output/`。
+4. 将实例的 6006 端口经 SSH 转发到本机。把 AutoDL 显示的端口、用户名和主机名填入 `ssh -CN -L 6006:127.0.0.1:6006 -p PORT USER@HOST`，并保持该转发连接。首次打开 `http://127.0.0.1:6006` 会看到 H3 文生图画布，可以直接点击「运行」。工作流栏也提供 `text.workflow.json` 和 `reference.workflow.json`。图片保存在 `/root/autodl-tmp/h3-image/output/`。
 
 参考图示例首次启动时会自动复制到输入目录。想试自己的图，在 **Load Image** 节点上传替换即可。也可以在工作流栏删除两份示例工作流，并从数据盘的 `input/` 中删除 `h3-demo-reference.jpg`。
 
