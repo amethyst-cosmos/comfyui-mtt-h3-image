@@ -1,32 +1,63 @@
-# MiniMax H3 Image · S4000 原生 2K
+# MiniMax H3 Image · 单卡原生 2K
 
-在 AutoDL 的单张摩尔线程 MTT S4000 上运行 MiniMax-H3-Image。ComfyUI 提供两个中文工作流，可用提示词生成图片，也可上传一张参考图进行编辑。采样采用 BF16 图像权重和 LCM 六步，直接输出所设尺寸的 PNG。
+**单张摩尔线程 MTT S4000，原生 2K 文生图低至 5 分钱一张。** 镜像内置 ComfyUI，提供文生图和单张参考图编辑两个可编辑工作流。
 
-## 第一次使用
+| 单张实测 | 原生分辨率 | 出图耗时 | 算力折算 |
+| --- | --- | --- | --- |
+| 文生图 | 1728 × 2304 | 约 96 秒 | **约 ¥0.05** |
+| 参考图编辑 | 1888 × 2240 | 约 4 分 37 秒 | **约 ¥0.14** |
 
-1. 在 AutoDL 选择 `h3-s4000-image-2k` 镜像，配置一张 MTT S4000 和至少 50 GB 可用数据盘。首次先用**无卡模式**开机。
-2. 阅读 [MiniMax-H3-Image 协议](licenses/MiniMax-H3-Image.txt)和 [MiniMax H3 协议](licenses/MiniMax-H3.txt)（含使用地域与用途限制）。如你同意协议并在其许可范围内使用，在终端运行：
+按实测机位 ¥1.86/小时及表中出图耗时折算。S4000 版集成融合注意力、三组高频矩阵 TF32 优化和显存常驻。同一张文生图的六步去噪从 191 秒降到 59 秒，耗时减少约 69%。
 
-   ```sh
-   cd /root/comfyui-mtt-h3-image
-   python3 prepare_models.py diffusion --accept-model-licenses
-   ```
+## 如何使用
 
-   镜像已带 ComfyUI、MUSA 推理引擎、Q4 文本编码器、FP16 VAE 和示例。此命令从 ModelScope 下载约 40.23 GB 的 BF16 图像权重到 `/root/autodl-tmp/h3-image/models/`。中断后可用同一命令续传，下载完成后会校验 SHA-256。保留同一实例的数据盘，后续开机可直接使用权重。
-3. 关掉无卡实例，再用一张 S4000 开机。在实例终端运行：
+### 1. 创建一台 S4000 实例
 
-   ```sh
-   bash /root/comfyui-mtt-h3-image/start.sh
-   ```
+镜像上架后，在详情页选择 **v1 → AutoDL 创建实例**。进入算力云后，选择「摩尔线程专区」，确认已选中 `h3-s4000-image-2k`，配置 **1 张 MTT S4000** 和 **至少 50 GB 可用数据盘**。
 
-4. 将实例的 6006 端口经 SSH 转发到本机。把 AutoDL 显示的端口、用户名和主机名填入 `ssh -CN -L 6006:127.0.0.1:6006 -p PORT USER@HOST`，并保持该转发连接。首次打开 `http://127.0.0.1:6006` 会看到 H3 文生图画布，可以直接点击「运行」。工作流栏也提供 `text.workflow.json` 和 `reference.workflow.json`。图片保存在 `/root/autodl-tmp/h3-image/output/`。
+![生图镜像的 v1 和 50 GB 数据盘要求](gallery/guide/01-create-instance.png)
 
-参考图示例首次启动时会自动复制到输入目录。想试自己的图，在 **Load Image** 节点上传替换即可。也可以在工作流栏删除两份示例工作流，并从数据盘的 `input/` 中删除 `h3-demo-reference.jpg`。
+### 2. 用无卡模式下载模型
 
-用终端跑一张预设图也可以。下载就绪并启动 S4000 后，在仓库目录执行：
+在控制台打开「容器实例」。如果实例已自动开机，先点「关机」。等状态变为「已关机」，再点该实例右侧的 **更多 → 无卡模式开机**。状态显示「运行中 · 无卡模式」后，打开 **JupyterLab → Terminal（终端）**。
+
+![实例更多菜单中的无卡模式开机](gallery/guide/02-no-gpu-start.png)
+
+![JupyterLab 启动器中的终端入口](https://www.autodl.com/docs/jupyterlab.assets/image_20250307161553.png)
+
+阅读两份模型协议。如你同意协议并在许可范围内使用，在刚打开的终端输入下面两行。 [MiniMax-H3-Image 协议](licenses/MiniMax-H3-Image.txt) · [MiniMax H3 协议](licenses/MiniMax-H3.txt)
 
 ```sh
-python3 h3_image.py check
+cd /root/comfyui-mtt-h3-image
+python3 prepare_models.py diffusion --accept-model-licenses
+```
+
+命令会从 ModelScope 下载约 **40.23 GB** 的 BF16 主权重到 `/root/autodl-tmp/h3-image/models/`。下载中断可以运行同一命令续传。看到 **「已就绪」**或**「已校验」**，就可以切回有卡模式。保留同一实例的数据盘，下次开机可复用这份权重。
+
+### 3. 切回单卡并启动 ComfyUI
+
+回到控制台，关闭无卡实例。等它显示「已关机」后，点普通 **「开机」**，使用一张 S4000。重新进入 **JupyterLab → 终端**，运行下面的命令并保持该终端开启。
+
+```sh
+bash /root/comfyui-mtt-h3-image/start.sh
+```
+
+从 AutoDL 控制台复制该实例的 **SSH 登录指令**，在自己电脑的终端用其中的端口和登录地址建立隧道。下面的 `PORT`、`USER`、`HOST` 用控制台显示的值替换。
+
+```sh
+ssh -CN -L 6006:127.0.0.1:6006 -p PORT USER@HOST
+```
+
+### 4. 生成并下载图片
+
+保持 SSH 隧道开启，在浏览器打开 `http://127.0.0.1:6006`，可直接运行默认的文生图画布。做参考图编辑时，在左侧「工作流」打开 `reference.workflow.json`，用 **Load Image** 上传自己的图或使用内置示例，再点「运行」。内置示例图可以从数据盘的 `h3-image/input/` 删除。 [下载示例参考图](examples/demo-reference.jpg)
+
+生成的 PNG 位于 `/root/autodl-tmp/h3-image/output/`。在 JupyterLab 文件浏览器进入 `autodl-tmp/h3-image/output`，右键图片选择「下载」。跑完可以在 AutoDL 控制台关机。 [AutoDL 的 JupyterLab 图解](https://www.autodl.com/docs/jupyterlab/) · [下载文件图解](https://www.autodl.com/docs/down/)
+
+终端也可直接运行预设文生图。在模型就绪并启动 S4000 后执行：
+
+```sh
+cd /root/comfyui-mtt-h3-image
 python3 h3_image.py example
 ```
 
@@ -34,50 +65,30 @@ python3 h3_image.py example
 
 ### 2D 转真人
 
-| ChatGPT ImageGen | H3 原生 2K |
-| --- | --- |
-| ![ChatGPT ImageGen 的 2D 转真人](gallery/comparisons/01-2d-imagegen.webp) | ![H3 的 2D 转真人](gallery/comparisons/01-2d-h3.webp) |
+![2D 转真人对照，左为 ChatGPT ImageGen，右为 H3 原生 2K](gallery/comparisons/01-2d-side-by-side.webp)
 
 ### 人物真实感
 
-| ChatGPT ImageGen | H3 原生 2K |
-| --- | --- |
-| ![ChatGPT ImageGen 的窗边人像](gallery/comparisons/02-portrait-imagegen.webp) | ![H3 的窗边人像](gallery/comparisons/02-portrait-h3.webp) |
-
-右图对应镜像里的参考图编辑示例。
+![窗边人像对照，左为 ChatGPT ImageGen，右为 H3 原生 2K](gallery/comparisons/02-portrait-side-by-side.webp)
 
 ### 男士汽车街拍
 
-| H3 原生 2K | Nano Banana Pro |
-| --- | --- |
-| ![H3 的男士汽车街拍](gallery/comparisons/03-driver-h3.webp) | ![Nano Banana Pro 的男士汽车街拍](gallery/comparisons/03-driver-nano-banana-pro.webp) |
+![男士汽车街拍对照，左为 H3 原生 2K，右为 Nano Banana Pro](gallery/comparisons/03-driver-side-by-side.webp)
 
-右图由 [@Abhiew_](https://x.com/Abhiew_/status/2008919736219042102) 发布，经 Pics Prompt Atlas 收录。
+右图经 Pics Prompt Atlas 收录。[原发布者 @Abhiew_](https://x.com/Abhiew_/status/2008919736219042102)
 
 ## 独立作品
 
-### 模特一致性 · H3 原生
-
 ![同一位模特的八种表情和角度](gallery/works/01-model-consistency-h3.webp)
-
-### 窗边皮椅与脚凳 · H3 原生
 
 ![暖色窗光下的皮椅与脚凳](gallery/works/02-window-lounge-chair-h3.webp)
 
-### 健身第 7 轮半身改图 · H3 原生
-
 ![H3 第 7 轮的半身表情八宫格](gallery/works/03-round-7-portrait-edit-h3.webp)
-
-### iPhone 营销九宫格 · H3 原生
 
 ![酒红色手机的九格概念营销图](gallery/works/04-iphone-marketing-h3.webp)
 
-### 英伟达等距微缩海报 · H3 原生
-
 ![英伟达芯片造型的灰色等距微缩海报](gallery/works/05-nvda-diorama-h3.webp)
-
-海报中的行情文字属于生成样例。
 
 ## 权重与许可证
 
-图像权重和 VAE 来自 Comfy Org 的 H3 Image 格式转换，Q4 文本编码器采用 Unsloth 发布的 MiniMax H3 GGUF。各文件大小、下载来源和 SHA-256 见 [models.json](models.json)。组件声明见 [NOTICE](NOTICE)。
+镜像已内置 MUSA 推理引擎、Q4 文本编码器和 FP16 VAE。图像权重与 VAE 使用 Comfy Org 的格式转换版，Q4 文本编码器使用 Unsloth 发布的 GGUF。文件大小、下载来源和 SHA-256 见 [models.json](models.json)。组件声明见 [NOTICE](NOTICE)。
