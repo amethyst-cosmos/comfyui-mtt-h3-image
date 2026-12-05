@@ -9,16 +9,18 @@
 
 按实测机位 ¥1.86/小时及表中出图耗时折算。S4000 版集成融合注意力、三组高频矩阵 TF32 优化和显存常驻。同一张文生图的六步去噪从 191 秒降到 59 秒，耗时减少约 69%。
 
-### 主流生图 API 单张输出价格
+### 旗舰生图 API 单张输出价格
 
-| API | 1K | 2K | 4K |
+| 生图模型（人民币／张） | 1K | 2K | 4K |
 | --- | ---: | ---: | ---: |
-| 火山方舟 Seedream 5.0 Flash | ¥0.12 | ¥0.12 | — |
-| 火山方舟 Seedream 4.0 | ¥0.20 | ¥0.20 | ¥0.20 |
-| Google Nano Banana 2 | 0.067 美元 | 0.101 美元 | 0.151 美元 |
-| Google Nano Banana Pro | 0.134 美元 | 0.134 美元 | 0.24 美元 |
+| OpenAI GPT‑Image‑2.6 Sunburst（高画质） | 约 ¥0.35 | 约 ¥0.72 | 约 ¥0.67 |
+| xAI Grok Imagine Image 2.0（Medium） | 约 ¥0.40 | 约 ¥0.54 | 不支持 |
+| Google Gemini Nano Banana 2.1 | 约 ¥0.23 | 约 ¥0.34 | 约 ¥0.76 |
+| 火山方舟 Seedream 5.5 | ¥0.13 | ¥0.23 | ¥0.52 |
 
-价格核对于 2026-12-05。API 采用官方在线标准档的单张输出价，Google 的提示词和参考图按输入量另计。分辨率按各厂商的档位，镜像的实测像素见上表。 [火山方舟定价](https://console.volcengine.com/ark/region:cn-beijing/docs/model-pricing) · [火山方舟分辨率](https://console.volcengine.com/ark/region:cn-beijing/docs/image-generation-tutorial) · [Google Gemini API 定价](https://aistudio.google.com/docs/pricing#gemini-3-1-flash-image)
+价格核对于 2026-12-05。表中为在线 API 单张输出价，输入费用按各家规则另计。跨币种按 2026-12-04 的人民币汇率中间价折算。 [人民币汇率中间价](https://www.chinamoney.com.cn/chinese/bkccpr/index.html?tab=2)
+
+1K、2K 按 1024 × 1024、2048 × 2048。4K 按 3840 × 2160，Google 按其 4096 × 4096 档位。OpenAI 价格来自官方计算器，随宽高与画质变化。 [OpenAI 估价](https://developers.openai.com/api/docs/guides/image-generation#calculating-costs) · [xAI 定价](https://docs.x.ai/developers/models/grok-imagine-image-2.0) · [Google 定价](https://aistudio.google.com/docs/pricing#gemini-nano-banana-2.1) · [火山方舟定价](https://console.volcengine.com/ark/region:cn-beijing/docs/model-pricing) · [火山方舟尺寸](https://console.volcengine.com/ark/region:cn-beijing/docs/image-generation-api)
 
 ## 如何使用
 
