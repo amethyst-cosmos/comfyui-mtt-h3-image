@@ -4,8 +4,10 @@ import argparse
 import os
 from pathlib import Path
 import re
+import signal
 import struct
 import subprocess
+import warnings
 
 if __package__:
     from .prepare_models import DATA, ROOT, SPECS, path_for
@@ -16,6 +18,7 @@ RUNTIME = Path(os.getenv("H3_IMAGE_RUNTIME", "/opt/h3-image-runtime"))
 SIGMAS = "1.0,0.9675236940383911,0.8875485062599182,0.75,0.5327739119529724,0.23200887441635132,0.0"
 REMOVED = ("GGML_MUSA_QUANT_F16", "GGML_MUSA_F16_OUT_F32", "GGML_CUDA_CUBLAS_COMPUTE_TYPE")
 SIX_STEPS = re.compile(r"\b([1-6])/6\s+-\s+[\d.]+s/it")
+SAVED_IMAGE = "1/1 images saved"
 
 
 def check(require_models=True):
@@ -84,7 +87,12 @@ def render(prompt, width, height, seed, output, reference=None, reference_size=N
         result = subprocess.run(command, env=env, stdout=stream, stderr=subprocess.STDOUT,
                                 timeout=900, check=False)
     trace = log.read_text(errors="replace")
-    if result.returncode or "1/1 images saved" not in trace or set(SIX_STEPS.findall(trace)) != set("123456"):
+    _, saved, cleanup = trace.rpartition(SAVED_IMAGE)
+    released_then_aborted = (
+        result.returncode == -signal.SIGABRT
+        and re.search(r"MUSA_EXIT_CLEANUP end status=0\s+corrupted double-linked list\s*$", cleanup) is not None
+    )
+    if not saved or (result.returncode and not released_then_aborted) or set(SIX_STEPS.findall(trace)) != set("123456"):
         raise RuntimeError(f"S4000 推理或导出失败 · {log} · exit={result.returncode}")
     with output.open("rb") as source:
         header = source.read(24)
@@ -93,6 +101,8 @@ def render(prompt, width, height, seed, output, reference=None, reference_size=N
         raise RuntimeError(f"输出不是预期的原生 PNG · {output}")
     subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-i", str(output),
                     "-f", "null", "-"], check=True, timeout=30)
+    if released_then_aborted:
+        warnings.warn("S4000 进程在保存图片并释放设备后异常退出，输出 PNG 已通过完整解码校验", stacklevel=2)
     return output
 
 
