@@ -1,0 +1,6 @@
+MiniMax-H3-Image is licensed under the MiniMax-H3-Image Community License Agreement, Copyright © 2026 MiniMax. All Rights Reserved.
+MiniMax H3 is licensed under the MiniMax H3 Community License Agreement, Copyright © 2026 MiniMax. All Rights Reserved.
+
+See licenses/MiniMax-H3-Image.txt and licenses/MiniMax-H3.txt for the complete terms.
+The supplied model conversions are unmodified copies of the files listed in models.json.
+The AutoDL runtime also carries the stable-diffusion.cpp MIT notice and the bundled ComfyUI license.

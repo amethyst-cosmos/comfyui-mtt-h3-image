@@ -1,0 +1,20 @@
+{
+  "encoder": {
+    "file": "qwen3vl_32b_minimax_h3-Q4_K_M.gguf",
+    "url": "https://modelscope.cn/models/unsloth/MiniMax-H3-GGUF/resolve/master/qwen3vl_32b_minimax_h3-Q4_K_M.gguf",
+    "bytes": 18218065024,
+    "sha256": "11e6efe70a57ce7f4838c47bdbd1a1c4b8ce10e2b7747f1b065990b70f4b05fc"
+  },
+  "vae": {
+    "file": "minimax_h3_image_vae_fp16.safetensors",
+    "url": "https://modelscope.cn/models/Comfy-Org/MiniMax-H3-Image/resolve/master/vae/minimax_h3_image_vae_fp16.safetensors",
+    "bytes": 1168505312,
+    "sha256": "d80e9c2e5cfc9844869961ff5a58c9a9e52182df6bfb30b26018dd7f348721af"
+  },
+  "diffusion": {
+    "file": "minimax_h3_image_pruned_bf16.safetensors",
+    "url": "https://modelscope.cn/models/Comfy-Org/MiniMax-H3-Image/resolve/master/diffusion_models/minimax_h3_image_pruned_bf16.safetensors",
+    "bytes": 40234657162,
+    "sha256": "a767f5325db019588b3491a93d80288d336c826a7aeb87bec67675e554367222"
+  }
+}
