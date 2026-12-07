@@ -22,13 +22,19 @@
 
 1K、2K 按 1024 × 1024、2048 × 2048。4K 按 3840 × 2160，Google 按其 4096 × 4096 档位。OpenAI 价格来自官方计算器，随宽高与画质变化。 [OpenAI 估价](https://developers.openai.com/api/docs/guides/image-generation#calculating-costs) · [xAI 定价](https://docs.x.ai/developers/models/grok-imagine-image-2.0) · [Google 定价](https://aistudio.google.com/docs/pricing#gemini-nano-banana-2.1) · [火山方舟定价](https://console.volcengine.com/ark/region:cn-beijing/docs/model-pricing) · [火山方舟尺寸](https://console.volcengine.com/ark/region:cn-beijing/docs/image-generation-api)
 
+## 项目入口
+
+- [H3 有声短片工作台源码](https://github.com/amethyst-cosmos/comfyui-mtt-h3)
+- [Hugging Face 工作流下载](https://huggingface.co/spaces/violet-amethyst/h3-accelerator-workflows)
+- [魔搭镜像归档](https://modelscope.cn/models/violetamethyst628/h3-s4000-archive/files)，访问需仓库权限。
+
 ## 如何使用
 
 ### 1. 创建一台 S4000 实例
 
-镜像上架后，在详情页选择 **v1 → AutoDL 创建实例**。进入算力云后，选择「摩尔线程专区」，确认已选中 `h3-s4000-image-2k`，配置 **1 张 MTT S4000** 和 **至少 50 GB 可用数据盘**。
+[镜像详情页](https://www.autodl.art/i/amethyst-cosmos/comfyui-mtt-h3-image/h3-s4000-image-2k)开放 v2 创建后，选择 **v2 → AutoDL 创建实例**。进入算力云后，选择「摩尔线程专区」，确认已选中 `h3-s4000-image-2k`，配置 **1 张 MTT S4000** 和 **至少 50 GB 可用数据盘**。
 
-![生图镜像的 v1 和 50 GB 数据盘要求](gallery/guide/01-create-instance.png)
+![AutoDL 创建实例入口和 50 GB 数据盘要求](gallery/guide/01-create-instance.png)
 
 ### 2. 用无卡模式下载模型
 
@@ -47,15 +53,17 @@ python3 prepare_models.py diffusion --accept-model-licenses
 
 命令会从 ModelScope 下载约 **40.23 GB** 的 BF16 主权重到 `/root/autodl-tmp/h3-image/models/`。下载中断可以运行同一命令续传。看到 **「已就绪」**或**「已校验」**，就可以切回有卡模式。保留同一实例的数据盘，下次开机可复用这份权重。
 
-### 3. 切回单卡并启动 ComfyUI
+### 3. 开机并打开 ComfyUI
 
-回到控制台，关闭无卡实例。等它显示「已关机」后，点普通 **「开机」**，使用一张 S4000。重新进入 **JupyterLab → 终端**，运行下面的命令并保持该终端开启。
+回到「容器实例」，关闭无卡实例，等它显示「已关机」后点普通 **开机**。等状态变为「运行中」，点实例右侧的 **JupyterLab**。在启动页下方点 **H3 Image · ComfyUI**。如果 JupyterLab 恢复了已有标签，在左上角点 **＋** 打开启动页。
 
-```sh
-bash /root/comfyui-mtt-h3-image/start.sh
-```
+![在 JupyterLab 启动页打开 H3 Image · ComfyUI](gallery/guide/03-open-comfyui.png)
 
-从 AutoDL 控制台复制该实例的 **SSH 登录指令**，在自己电脑的终端用其中的端口和登录地址建立隧道。下面的 `PORT`、`USER`、`HOST` 用控制台显示的值替换。
+ComfyUI 会随实例自动启动。首次打开时会显示加载提示，随后进入文生图画布，左下角显示权重状态。界面显示权重已就绪时，修改提示词并点右上角 **运行**。如果显示权重未就绪，回到第 2 步准备权重。
+
+![ComfyUI 打开后显示内置的 H3 文生图工作流](gallery/guide/04-comfyui-workflow.png)
+
+如果启动器暂未连接，稍后重开 **H3 Image · ComfyUI**。需要手动启动时，在 JupyterLab 终端运行 `bash /root/comfyui-mtt-h3-image/start.sh` 并保持终端开启。按下面的命令建立 SSH 隧道，从 AutoDL 的 **SSH 登录指令** 取出 `PORT`、`USER`、`HOST`，再在本机浏览器打开 `http://127.0.0.1:6006`。
 
 ```sh
 ssh -CN -L 6006:127.0.0.1:6006 -p PORT USER@HOST
@@ -63,7 +71,7 @@ ssh -CN -L 6006:127.0.0.1:6006 -p PORT USER@HOST
 
 ### 4. 生成并下载图片
 
-保持 SSH 隧道开启，在浏览器打开 `http://127.0.0.1:6006`，可直接运行默认的文生图画布。做参考图编辑时，在左侧「工作流」打开 `reference.workflow.json`，用 **Load Image** 上传自己的图或使用内置示例，再点「运行」。内置示例图可以从数据盘的 `h3-image/input/` 删除。 [下载示例参考图](examples/demo-reference.jpg)
+做参考图编辑时，在左侧「工作流」打开 `reference.workflow.json`，直接使用内置示例，或在 **Load Image** 上传自己的图，再点 **运行**。 [下载示例参考图](examples/demo-reference.jpg)
 
 生成的 PNG 位于 `/root/autodl-tmp/h3-image/output/`。在 JupyterLab 文件浏览器进入 `autodl-tmp/h3-image/output`，右键图片选择「下载」。跑完可以在 AutoDL 控制台关机。 [AutoDL 的 JupyterLab 图解](https://www.autodl.com/docs/jupyterlab/) · [下载文件图解](https://www.autodl.com/docs/down/)
 

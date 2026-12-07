@@ -7,8 +7,10 @@ import tempfile
 import numpy as np
 from PIL import Image
 import torch
+from aiohttp import web
+from server import PromptServer
 
-from .h3_image import render
+from .h3_image import check, render
 from .prepare_models import DATA
 
 
@@ -60,3 +62,17 @@ class H3S4000Image:
 
 NODE_CLASS_MAPPINGS = {"H3S4000Image": H3S4000Image}
 NODE_DISPLAY_NAME_MAPPINGS = {"H3S4000Image": "H3 Image · S4000 原生 2K"}
+WEB_DIRECTORY = "./web"
+
+
+@PromptServer.instance.routes.get("/h3-image/readiness")
+async def readiness(_request):
+    try:
+        check(require_models=False)
+    except RuntimeError:
+        return web.json_response({"status": "runtime-unavailable"})
+    try:
+        check()
+    except RuntimeError:
+        return web.json_response({"status": "models-unavailable"})
+    return web.json_response({"status": "ready"})
