@@ -22,6 +22,13 @@
 
 1K、2K 按 1024 × 1024、2048 × 2048。4K 按 3840 × 2160，Google 按其 4096 × 4096 档位。OpenAI 价格来自官方计算器，随宽高与画质变化。 [OpenAI 估价](https://developers.openai.com/api/docs/guides/image-generation#calculating-costs) · [xAI 定价](https://docs.x.ai/developers/models/grok-imagine-image-2.0) · [Google 定价](https://aistudio.google.com/docs/pricing#gemini-nano-banana-2.1) · [火山方舟定价](https://console.volcengine.com/ark/region:cn-beijing/docs/model-pricing) · [火山方舟尺寸](https://console.volcengine.com/ark/region:cn-beijing/docs/image-generation-api)
 
+## 项目入口
+
+- [AutoDL v2 启动源码与图解](https://github.com/amethyst-cosmos/comfyui-mtt-h3-image/tree/release/autodl-v2)
+- [H3 有声短片工作台源码](https://github.com/amethyst-cosmos/comfyui-mtt-h3)
+- [Hugging Face 工作流下载](https://huggingface.co/spaces/violet-amethyst/h3-accelerator-workflows)
+- [魔搭镜像归档](https://modelscope.cn/models/violetamethyst628/h3-s4000-archive/files)，访问需仓库权限。
+
 ## 如何使用
 
 ### 1. 创建一台 S4000 实例
